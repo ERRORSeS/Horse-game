@@ -61,6 +61,7 @@ function creator121Open(){
  h.owner='Your Stable';h.isLeased=false;mgSizing(h);h.creator121=true;app.horses.push(h);for(const [slot,name]of Object.entries(h.tack)){if(name!=='None'){const item=mgNewItem(name);mgState().items.push(item);mgAssign(item,h,slot);}}app.selectedHorseId=h.id;saveGame(false);dialog.close();changeTab('horses');renderHorses();
  }catch(error){dialog.querySelector('[data-creator-error]').textContent=error.message;}
  };
+ creator122Controls(dialog);
  dialog.showModal();
 }
 const CREATOR121_HORSES=renderHorses;
