@@ -1,6 +1,9 @@
 function coat94Options(values,selected){return values.map(([id,label])=>`<option value="${csEscape(String(id))}"${String(id)===String(selected)?' selected':''}>${csEscape(label)}</option>`).join('');}
 function coat94Edit(h,input){
  if(!app.settings.horseStatEditor85||!app.horses.some(row=>row===h&&row.owner==='Your Stable'&&!row.isLeased))return {ok:false,message:'Enable the existing Horse Stat Editor to edit an owned horse’s coat.'};
+ return coat94ApplyEdit121(h,input,true);
+}
+function coat94ApplyEdit121(h,input,save=false){
  const primary=Coat94.primary.get(input.primary),shade=Number(input.shade),expression=Number(input.expression),selected=input.patterns.filter(id=>id!=='none');
  if(!primary||![0,1,2].includes(shade)||![0,1,2].includes(expression)||selected.some(id=>!COAT94_PRIMITIVE_PATTERNS.includes(id)))return {ok:false,message:'Choose a supported primary, shade and pattern.'};
  const random=coat94Rng(h.id+':coat-edit94'),genes=coat94GenesFromPrimary(primary,random),appearance={...primary.visual,primaryHint:primary.id};
@@ -10,7 +13,7 @@ function coat94Edit(h,input){
  if(selected.includes('leopard_complex')){const homo=['Snowcap','Fewspot Leopard','Near Fewspot'].includes(input.lpSubtype),patn=['Leopard','Near Leopard','Fewspot Leopard','Near Fewspot'].includes(input.lpSubtype);genes.lp=homo?'LP/LP':'LP/N';genes.patn1=patn?'PATN1/N':'N/N';}
  const check=coat94Validate(genes);if(!check.valid)return {ok:false,message:check.errors.join('; ')};
  const state={v:1,origin:'edited',breed:h.breed,seed:HorseHealth.hash(h.id+':edited94'),genes,appearance,primary:primary.id,shade,expressionSeed:HorseHealth.hash(h.id+':expression94'),expressionOverrides:Object.fromEntries(selected.map(id=>[id,expression])),lpSubtype:input.lpSubtype};
- coat94Freeze(state,coat94Age(h));coat94Apply(h,state);saveGame(false);return {ok:true,message:'Coat saved.'};
+ coat94Freeze(state,coat94Age(h));coat94Apply(h,state);if(save)saveGame(false);return {ok:true,message:'Coat saved.'};
 }
 /* Read saved data for every breed without generating new potential during rendering. */
 function coat94PotentialMarkup114(h){
