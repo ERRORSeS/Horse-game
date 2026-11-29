@@ -1,3 +1,10 @@
+/* Keep hunter judging available beside each caller, including older cached worker manifests. */
+if(typeof globalThis.hunter118Criteria!=='function')globalThis.hunter118Criteria=function(show,entry,criteria){
+ const key=String(show.id||show.eventId||'hunter-round')+'|'+String(entry.id||entry.horseId||'combination')+'|hunter118',roll=label=>c7Random(key,label);
+ const impression=2.8*(roll('round:a')+roll('round:b')-1);
+ return criteria.map((criterion,index)=>({...criterion,score:Math.round(clamp(criterion.score+impression+.6*(roll('criterion:'+index+':a')+roll('criterion:'+index+':b')-1),0,100)*10)/10}));
+};
+
 /* Interactive Competition 7. Existing controls and official show lifecycle are reused. */
 function c7Quick(s){return !!app.activeShow?.quickRunning||s?.competitionMode==='quick';}
 function c7State(s){s.warmupState ||= {tension:50,focus:50,confidence:50,energy:50,timing:50};for(const key of ['tension','focus','confidence','energy','timing'])s.warmupState[key]=clamp(Number.isFinite(s.warmupState[key])?s.warmupState[key]:50,0,100);return s.interactive7 ||= {version:7,readiness:50,ledger:{},representations:{},repetitions:{},readinessHistory:[],started:false};}
