@@ -28,10 +28,12 @@ function dressage100JudgeOffsets(show,rules,kind){let cache=DRESSAGE100_PANEL.ge
 function dressage100Training(h,m,show){
  const s=h.stats?.dressage||{},fallback=h.skills?.dressage??0,get=k=>Number(s[k]??fallback),keys=m.kind==='expressive'?['Gaits','Rhythm','Balance','Flowiness']:m.kind==='precision'?['Balance','Connection','Rhythm','Flowiness']:m.kind==='technical'?['Collection','Balance','Connection','Rhythm']:['Gaits','Rhythm','Balance','Connection'];
  const factors=m.kind==='expressive'?[.4,.25,.2,.15]:m.kind==='precision'?[.3,.3,.25,.15]:m.kind==='technical'?[.5,.25,.15,.1]:[.25,.25,.25,.25],actual=keys.reduce((n,k,i)=>n+get(k)*factors[i],0),level=dressage100Test(show).level,required=requiredSkillBand('dressage',level)[0];
- const trained=actual>=required?55+(actual-required)/Math.max(1,100-required)*45:55+(actual-required)*1.5;return {actual,required,value:clamp(trained,0,100),keys};
+ // Level-relative beginner assistance must not compress established high-level schooling.
+ const levelRelative=actual>=required?55+(actual-required)/Math.max(1,100-required)*45:55+(actual-required)*1.5,trained=Math.max(levelRelative,actual-Math.max(0,required-actual)*.5);return {actual,required,value:clamp(trained,0,100),keys};
 }
 function dressage100Conditions(show,entry,h){
- const w=entry.player?show.rpg?.warmupState:null,attrs=entry.attributes||h.training2?.attributes||{},focus=w?.focus??h.focus??Number(attrs.Focus??7)*10,tension=w?.tension??Math.max(0,(100-Number(attrs.Confidence??7)*10)*.7),energy=w?.energy??Math.max(0,100-(h.fatigue||0));
+ // An unplayed Quick Compete warm-up uses the same physical baseline as NPC entries.
+ const played=(show.rpg?.choiceRecords||[]).some(r=>!Number.isInteger(r.step)||['warm_up','main_round'].includes(show.rpg?.steps?.[r.step]?.stage)),w=entry.player&&(!show.quickRunning||played)?show.rpg?.warmupState:null,attrs={...entry.attributes,...h.training2?.attributes},focus=w?.focus??h.focus??Number(attrs.Focus??7)*10,tension=w?.tension??Math.max(0,(100-Number(attrs.Confidence??7)*10)*.7),energy=w?.energy??Math.max(0,100-(h.fatigue||0));
  return {focus,tension,energy,timing:w?.timing??Number(attrs.Balance??7)*10,confidence:w?.confidence??Number(attrs.Confidence??7)*10,value:clamp((focus+energy+100-tension)/3-(h.fatigue||0)*.1,0,100)};
 }
 function dressage100Context(show,entry,h){
