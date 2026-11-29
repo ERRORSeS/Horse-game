@@ -71,6 +71,7 @@
     "test:olympics-calendar-browser": "node tests/olympics-calendar117-browser.cjs",
     "test:hunter-judging-browser": "node tests/hunter-judging118-browser.cjs",
     "test:hunter-worker-browser": "node tests/hunter-worker119-browser.cjs",
-    "test:dressage-fairness120-browser": "node tests/dressage-fairness120-browser.cjs"
+    "test:dressage-fairness120-browser": "node tests/dressage-fairness120-browser.cjs",
+    "test:horse-creator121-browser": "node tests/horse-creator121-browser.cjs"
   }
 }

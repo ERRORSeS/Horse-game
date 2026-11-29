@@ -1,6 +1,7 @@
 /* Optional roleplay editor: every control writes the existing authoritative field. */
 function horseEditor85Fields(h){
  const fields=[];t2horse(h);rrHorse(h);
+ fields.push({id:'identity:age',label:'Age (years)',max:40,category:'identity',get:()=>h.age,set:v=>horseSetAge121(h,v)});
  for(const [group,skills]of Object.entries(h.stats||{}))for(const skill of Object.keys(skills))fields.push({id:'skill:'+group+':'+skill,label:group+' · '+skill,max:100,category:'technical',get:()=>h.stats[group][skill],set:v=>{h.stats[group][skill]=v;}});
  for(const name of T2_ATTRIBUTES)fields.push({id:'attribute:'+name,label:'Riding · '+name,max:10,category:'riding',get:()=>t2attribute(h,name),set:v=>{if(name==='Focus')h.focus=v*10;else h.training2.attributes[name]=v;if(name==='Sensitivity to Aids')h.training2.sensitivityBaseline=v;}});
  for(const name of RR_LEARNED)fields.push({id:'learned:'+name,label:'Learned · '+name,max:100,category:'learned',get:()=>rrHorse(h).learned[name],set:v=>{rrHorse(h).learned[name]=v;}});
@@ -16,7 +17,7 @@ function horseEditor85Apply(id,changes){
  const h=app.horses.find(h=>h.id===id&&!h.isLeased&&h.owner==='Your Stable');
  if(!app.settings.horseStatEditor85||!h)return {ok:false,message:'Enable Horse Stat Editor and select an owned horse.'};
  const fields=new Map(horseEditor85Fields(h).map(f=>[f.id,f]));
- for(const [key,value]of Object.entries(changes)){const field=fields.get(key);if(!field||!Number.isFinite(Number(value))||Number(value)<0||Number(value)>field.max)return {ok:false,message:'Use a valid value for '+key+'.'};}
+ for(const [key,value]of Object.entries(changes)){const field=fields.get(key);if(key==='identity:age'&&!Number.isInteger(Number(value)))return {ok:false,message:'Age must be a whole number.'};if(!field||!Number.isFinite(Number(value))||Number(value)<0||Number(value)>field.max)return {ok:false,message:'Use a valid value for '+key+'.'};}
  for(const [key,value]of Object.entries(changes))fields.get(key).set(Number(value));
  saveGame(false);return {ok:true};
 }
