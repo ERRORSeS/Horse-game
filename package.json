@@ -69,6 +69,7 @@
     "test:open-team-repair-browser": "node tests/team-open116-browser.cjs",
     "test:senior-squads-browser": "node tests/senior-squads116-browser.cjs",
     "test:olympics-calendar-browser": "node tests/olympics-calendar117-browser.cjs",
-    "test:hunter-judging-browser": "node tests/hunter-judging118-browser.cjs"
+    "test:hunter-judging-browser": "node tests/hunter-judging118-browser.cjs",
+    "test:hunter-worker-browser": "node tests/hunter-worker119-browser.cjs"
   }
 }
