@@ -1,0 +1,16 @@
+{
+  "scenario": "63 real monthly worker skips, saving each month, then full page reload; deterministic initial random seed 123",
+  "samples": [
+    {"year":1,"month":2,"skipMs":1007,"totalMs":1324,"meets":449,"horses":3},
+    {"year":2,"month":2,"skipMs":889,"totalMs":1765,"meets":3659,"horses":3},
+    {"year":3,"month":2,"skipMs":1427,"totalMs":2943,"meets":7199,"horses":3},
+    {"year":4,"month":2,"skipMs":1158,"totalMs":3142,"meets":10400,"horses":3},
+    {"year":5,"month":2,"skipMs":2051,"totalMs":4455,"meets":13944,"horses":3},
+    {"year":6,"month":2,"skipMs":1412,"totalMs":4715,"meets":17138,"horses":3},
+    {"year":6,"month":4,"skipMs":2028,"totalMs":5018,"meets":17829,"horses":3}
+  ],
+  "final": {"year":6,"month":4,"ids":["fjirn74","kgc1bf8","2282jcg"],"meets":17829,"money":9809677,"tail":1527587501},
+  "savedAndReloadedIdentically": true,
+  "pageErrors": [],
+  "pageCrashes": []
+}

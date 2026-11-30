@@ -1,0 +1,82 @@
+{
+  "fixture": "Real career advanced through 63 monthly worker skips; 3 owned horses, 18k+ preserved meets, 107 MB serialized state",
+  "results": [
+    {
+      "mode": "before",
+      "timings": [
+        {
+          "unit": "day",
+          "elapsedMs": 3162,
+          "engineMs": 29
+        },
+        {
+          "unit": "day",
+          "elapsedMs": 1060,
+          "engineMs": 14
+        },
+        {
+          "unit": "day",
+          "elapsedMs": 1000,
+          "engineMs": 8
+        },
+        {
+          "unit": "month",
+          "elapsedMs": 1859,
+          "engineMs": 754
+        },
+        {
+          "unit": "month",
+          "elapsedMs": 2445,
+          "engineMs": 1307
+        },
+        {
+          "unit": "month",
+          "elapsedMs": 1792,
+          "engineMs": 709
+        }
+      ],
+      "year": 6,
+      "meets": 19534,
+      "npcs": 2494
+    },
+    {
+      "mode": "after",
+      "timings": [
+        {
+          "unit": "day",
+          "elapsedMs": 1890,
+          "engineMs": 21
+        },
+        {
+          "unit": "day",
+          "elapsedMs": 1241,
+          "engineMs": 15
+        },
+        {
+          "unit": "day",
+          "elapsedMs": 1017,
+          "engineMs": 8
+        },
+        {
+          "unit": "month",
+          "elapsedMs": 1718,
+          "engineMs": 595
+        },
+        {
+          "unit": "month",
+          "elapsedMs": 2437,
+          "engineMs": 1338
+        },
+        {
+          "unit": "month",
+          "elapsedMs": 2137,
+          "engineMs": 688
+        }
+      ],
+      "year": 6,
+      "meets": 19534,
+      "npcs": 2494
+    }
+  ],
+  "identicalSimulationOutcomes": true
+}

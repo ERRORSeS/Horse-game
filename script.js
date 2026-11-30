@@ -5361,6 +5361,10 @@ function releaseLeasedHorseToLessonProgram(horse) {
 
 function changeTab(tab) {
   const changed=app.uiActiveTab!==tab;
+  if(changed&&renderedPanelsOnce){
+    const previousPanel=document.getElementById(app.uiActiveTab);
+    if(previousPanel){if(typeof uiCapturePanels==='function')uiCapturePanels(previousPanel);previousPanel.replaceChildren();}
+  }
   app.uiActiveTab = tab;
   tabs.forEach((t) => {
     const panel = document.getElementById(t);
@@ -5408,8 +5412,13 @@ function buildTabs() {
 }
 
 function renderDashboard() {
+  if(typeof Save3!=='undefined'&&Save3.supported&&!Save3.ready){
+    const failed=!!Save3.error;
+    document.getElementById('dashboard').innerHTML=`<section class="box" data-dashboard-storage123><h2>${failed?'Your saved stable needs attention':'Opening your stable…'}</h2><p>${failed?'The saved career could not be opened. Existing saves have not been replaced. Retry or recover it in Settings → Your Save.':'Horse counts will appear after the saved career finishes loading.'}</p>${failed?'<button type="button" data-stable-start="settings">Open save recovery</button>':''}</section>`;
+    return;
+  }
   const reminders = activeRemindersForCurrentMonth();
-  const sick = app.horses.filter((h) => h.illnesses.some((i) => i.active)).length;
+  const sick = app.horses.filter(h=>!h.deceased&&((h.illnesses||[]).some(i=>i.active)||(h.medicalConditions||[]).some(c=>!c.resolved))).length;
   const newsTabs = [
     { key: 'all', label: 'All' },
     { key: 'results', label: 'Results' },
@@ -5424,7 +5433,11 @@ function renderDashboard() {
     .filter((report) => activeNewsTab === 'all' || ((report.category || inferNewsCategory(report.text)) === activeNewsTab))
     .slice(-8)
     .reverse();
-  const competitionReports = app.competitionReports.slice().reverse().map((report) => `
+  const dashboardReports=app.competitionReports||[],reportPages=Math.max(1,Math.ceil(dashboardReports.length/20));
+  const reportPage=Math.min(reportPages-1,Math.max(0,Math.floor(Number(app.dashboardReportPage123)||0)));
+  app.dashboardReportPage123=reportPage;
+  const reportEnd=dashboardReports.length-reportPage*20;
+  const competitionReports = dashboardReports.slice(Math.max(0,reportEnd-20),reportEnd).reverse().map((report) => `
     <details class='report'>
       <summary>${report.horseName} — ${cap(report.discipline)} ${report.level} (${['DQ','ELIMINATED'].includes(report.penaltiesText)?report.penaltiesText:'#'+report.placing+'/'+report.fieldSize})</summary>
       <div class='box'>
@@ -5469,6 +5482,7 @@ function renderDashboard() {
       <h2>Competition Reports</h2>
       <button id="clear-competition-reports">Clear Reports</button>
       ${competitionReports}
+      ${reportPages>1?`<div class="inline"><button data-dashboard-reports123="${reportPage-1}" ${reportPage===0?'disabled':''}>Newer reports</button><span>Page ${reportPage+1} of ${reportPages} · ${dashboardReports.length} reports</span><button data-dashboard-reports123="${reportPage+1}" ${reportPage===reportPages-1?'disabled':''}>Older reports</button></div>`:''}
     </div>
   `;
   document.querySelectorAll('[data-rem-close]').forEach((btn) => {
@@ -5485,6 +5499,7 @@ function renderDashboard() {
       saveGame(false);
     };
   });
+  document.querySelectorAll('[data-dashboard-reports123]').forEach(button=>button.onclick=()=>{app.dashboardReportPage123=Number(button.dataset.dashboardReports123);renderDashboard();});
   const clearBtn = document.getElementById('clear-competition-reports');
   if (clearBtn) {
     clearBtn.onclick = () => {
@@ -9228,6 +9243,9 @@ function render() {
   ensurePastureRelationships();
   syncPastureSeparations();
   ensurePanels();
+  // A loaded save may select a different tab than the pre-load starter screen.
+  // Keep visible panels in sync even when no navigation click occurs.
+  for(const tab of tabs){document.getElementById(tab)?.classList.toggle('hidden',tab!==app.uiActiveTab);document.querySelector(`[data-tab='${tab}']`)?.classList.toggle('active',tab===app.uiActiveTab);}
   safeRun('updateHeader', updateHeader);
   if(app.uiActiveTab==='dashboard')safeRun('renderDashboard', renderDashboard);
   if(app.uiActiveTab==='horses')safeRun('renderHorses', renderHorses);

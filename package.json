@@ -73,6 +73,9 @@
     "test:hunter-worker-browser": "node tests/hunter-worker119-browser.cjs",
     "test:dressage-fairness120-browser": "node tests/dressage-fairness120-browser.cjs",
     "test:horse-creator121-browser": "node tests/horse-creator121-browser.cjs",
-    "test:creator-random122-browser": "node tests/creator-random122-browser.cjs"
+    "test:creator-random122-browser": "node tests/creator-random122-browser.cjs",
+    "test:stability123-browser": "node tests/stability123-browser.cjs",
+    "test:stability123-life-browser": "node tests/stability123-life-browser.cjs",
+    "benchmark:stability123": "node tests/stability123-timing-browser.cjs"
   }
 }
