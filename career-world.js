@@ -665,7 +665,7 @@ monthlyProgress = function (...args) {
 };
 const CAREER_HYDRATE = hydrateFromSave;
 hydrateFromSave = function (data, ...args) {
-  app.career = data.career?.version === 1 ? HorseHealth.copy(data.career) : null;
+  app.career = data.career?.version === 1 ? (globalThis.saveOwnsHydration123?data.career:HorseHealth.copy(data.career)) : null;
   return CAREER_HYDRATE(data, ...args);
 };
 const CAREER_RESET = resetGame;

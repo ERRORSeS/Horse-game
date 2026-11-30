@@ -1,3 +1,8 @@
+function releaseIdleTimeWorker123(){
+ if(timeSkipIdleTimer!==null)clearTimeout(timeSkipIdleTimer);
+ if(timeSkipIdleWorker){timeSkipIdleWorker.meetCache91=null;timeSkipIdleWorker.terminate();}
+ timeSkipIdleWorker=null;timeSkipIdleTimer=null;
+}
 /* Keep time simulation atomic and off the UI thread; cancellation discards the worker copy. */
 let timeSkipTask=null,timeSkipIdleWorker=null,timeSkipIdleTimer=null;
 function timeSkipScripts(){return [...document.scripts].map(s=>s.src).filter(src=>src&&!/\/(responsive-time|time-skip-worker)\.js(?:\?|$)/.test(src));}
@@ -12,7 +17,7 @@ function runResponsiveTimeSkip(unit,{testSeed}={}){
  let worker;try{if(timeSkipIdleTimer!==null)clearTimeout(timeSkipIdleTimer);worker=timeSkipIdleWorker||new Worker(new URL('time-skip-worker.js?v=3',document.baseURI));timeSkipIdleWorker=null;timeSkipIdleTimer=null;}catch(error){dialog.remove();saveFeedback('Could not advance time: '+error.message,true);return Promise.resolve({ok:false,error:error.message});}
  let settle;const promise=new Promise(resolve=>settle=resolve),task={worker,promise,committed:false,startedAt:performance.timeOrigin+performance.now()};timeSkipTask=task;
  const status=dialog.querySelector('[role="status"]'),cancel=dialog.querySelector('button');
- const finish=result=>{if(task.done)return;task.done=true;if(result.ok){worker.onmessage=null;worker.onerror=null;timeSkipIdleWorker=worker;timeSkipIdleTimer=setTimeout(()=>{if(timeSkipIdleWorker===worker){worker.terminate();timeSkipIdleWorker=null;timeSkipIdleTimer=null;}},60000);}else worker.terminate();dialog.remove();if(timeSkipTask===task)timeSkipTask=null;settle(result);};
+ const finish=result=>{if(task.done)return;task.done=true;if(result.ok&&document.visibilityState!=='hidden'){worker.onmessage=null;worker.onerror=null;timeSkipIdleWorker=worker;timeSkipIdleTimer=setTimeout(()=>{if(timeSkipIdleWorker===worker){worker.terminate();timeSkipIdleWorker=null;timeSkipIdleTimer=null;}},60000);}else worker.terminate();dialog.remove();if(timeSkipTask===task)timeSkipTask=null;settle(result);};
  const abort=()=>{if(!task.committed)finish({cancelled:true});};cancel.onclick=abort;
  const fail=message=>{if(task.done)return;finish({ok:false,error:message});saveFeedback('Time skip did not complete. Your previous game state is unchanged. '+message,true);};
  worker.onerror=event=>{event.preventDefault();fail(event.message||'Background simulation could not start.');};
@@ -41,7 +46,7 @@ for(const [id,unit]of [['skipHourBtn','hour'],['skipDayBtn','day'],['skipMonthBt
 
 // Load the simulation engine while the page is idle, rather than on the first click.
 function prepareTimeSkipWorker(){
- if(timeSkipTask||timeSkipIdleWorker||typeof Worker==='undefined'||Save3.supported&&!Save3.ready)return;
+ if(document.visibilityState==='hidden'||timeSkipTask||timeSkipIdleWorker||typeof Worker==='undefined'||Save3.supported&&!Save3.ready)return;
  let worker;try{worker=new Worker(new URL('time-skip-worker.js?v=3',document.baseURI));}catch(error){return;}
  timeSkipIdleWorker=worker;
  const discard=()=>{worker.terminate();if(timeSkipIdleWorker===worker){timeSkipIdleWorker=null;if(timeSkipIdleTimer!==null)clearTimeout(timeSkipIdleTimer);timeSkipIdleTimer=null;}};
@@ -55,3 +60,7 @@ for(const id of ['skipHourBtn','skipDayBtn','skipMonthBtn']){const button=docume
 // Read-only navigation remains available during the atomic advance; gameplay choices wait.
 function timeAdvanceInputGuard(event){if(!timeSkipTask)return;const target=event.target;if(target?.closest?.('[data-time-skip-cancel],[data-tab],summary,#toggleTabsBtn,#saveGameBtn,[data-save3="export"],[data-save3="copy"]'))return;if(event.type==='keydown'&&['Tab','Escape'].includes(event.key))return;if(target?.closest?.('button,input,select,textarea,#moneyLabel')){event.preventDefault();event.stopImmediatePropagation();}}
 for(const event of ['click','pointerdown','keydown','input','change'])document.addEventListener(event,timeAdvanceInputGuard,true);
+
+// Never retain a second full career while the browser backgrounds the game.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')releaseIdleTimeWorker123();else if(typeof requestIdleCallback==='function')requestIdleCallback(prepareTimeSkipWorker,{timeout:1000});else setTimeout(prepareTimeSkipWorker,0);});
+window.addEventListener('pagehide',releaseIdleTimeWorker123);
