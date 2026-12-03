@@ -76,6 +76,7 @@
     "test:creator-random122-browser": "node tests/creator-random122-browser.cjs",
     "test:stability123-browser": "node tests/stability123-browser.cjs",
     "test:stability123-life-browser": "node tests/stability123-life-browser.cjs",
-    "benchmark:stability123": "node tests/stability123-timing-browser.cjs"
+    "benchmark:stability123": "node tests/stability123-timing-browser.cjs",
+    "test:conformation-bulk124-browser": "node tests/conformation-bulk124-browser.cjs"
   }
 }
