@@ -77,6 +77,7 @@
     "test:stability123-browser": "node tests/stability123-browser.cjs",
     "test:stability123-life-browser": "node tests/stability123-life-browser.cjs",
     "benchmark:stability123": "node tests/stability123-timing-browser.cjs",
-    "test:conformation-bulk124-browser": "node tests/conformation-bulk124-browser.cjs"
+    "test:conformation-bulk124-browser": "node tests/conformation-bulk124-browser.cjs",
+    "test:movement125-browser": "node tests/movement125-browser.cjs"
   }
 }

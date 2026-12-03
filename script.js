@@ -6123,7 +6123,7 @@ function renderSales() {
     b.innerHTML = `<h3>${horseDisplayName(h)}</h3><p>${h.breed} • ${h.age} • ${h.gender}</p><p>Stud Fee: ${money(h.fee)}</p><p class='small'>Stud: ${h.owner}</p><details><summary>View Profile</summary>${horseProfileMarkup(h)}</details><button data-stud='${h.studId}'>Purchase Straw</button>`;
     b.querySelector('button').onclick = () => {
       if (!tryCharge(h.fee)) return;
-      app.semenStraws.push({ id: uid(), stallionId: h.id, stallionName: h.name });
+      app.semenStraws.push({ id: uid(), stallionId: h.id, stallionName: h.name, movementParent125: movement125RecordParent(h) });
       pushReport(`Purchased a straw from ${h.name} for ${money(h.fee)}.`);
       render();
     };
@@ -6163,7 +6163,7 @@ function renderStud() {
       if (!stallion || app.money < 500) return alert('Need stallion and $500.');
       app.money -= 500;
       const count = rnd(1, 6);
-      for (let i = 0; i < count; i++) app.semenStraws.push({ id: uid(), stallionId: stallion.id, stallionName: stallion.name });
+      for (let i = 0; i < count; i++) app.semenStraws.push({ id: uid(), stallionId: stallion.id, stallionName: stallion.name, movementParent125: movement125RecordParent(stallion) });
       pushReport(`Collected ${count} semen straws from ${stallion.name}.`);
       render();
     };
@@ -7640,7 +7640,7 @@ function renderVet() {
     const stallion = selectedStallion();
     if (!stallion || !tryCharge(500)) return;
     const count = rnd(1, 6);
-    for (let i = 0; i < count; i++) app.semenStraws.push({ id: uid(), stallionId: stallion.id, stallionName: stallion.name });
+    for (let i = 0; i < count; i++) app.semenStraws.push({ id: uid(), stallionId: stallion.id, stallionName: stallion.name, movementParent125: movement125RecordParent(stallion) });
     vetNote(stallion, `Collected ${count} semen straws from ${stallion.name}.`);
     render();
   };
@@ -7653,6 +7653,7 @@ function renderVet() {
     const success = rnd(1, 100) > 25;
     if (success) {
       mare.pregnantBy = stallion.name;
+      mare.movementParents125={dam:movement125RecordParent(mare),sire:movement125RecordParent(stallion)};
       mare.pregnancyDays = 0;
       mare.gestationLengthDays = rnd(320, 360);
       vetNote(mare, `Live cover success for ${mare.name} with ${stallion.name}. Pregnancy started at day 0.`);
@@ -7671,6 +7672,7 @@ function renderVet() {
     const success = rnd(1, 100) > 30;
     if (success) {
       mare.pregnantBy = straw.stallionName;
+      mare.movementParents125={dam:movement125RecordParent(mare),sire:straw.movementParent125||movement125RecordParent(movement125Parent(straw.stallionId,straw.stallionName))};
       mare.pregnancyDays = 0;
       mare.gestationLengthDays = rnd(320, 360);
       vetNote(mare, `AI success for ${mare.name} using ${straw.stallionName}. Pregnancy started at day 0.`);
@@ -7694,7 +7696,8 @@ function renderVet() {
         donor: mare.name,
         donorId: mare.id,
         sire: straw.stallionName,
-        sireId: straw.stallionId
+        sireId: straw.stallionId,
+        movementParents125:{dam:movement125RecordParent(mare),sire:straw.movementParent125||movement125RecordParent(movement125Parent(straw.stallionId,straw.stallionName))}
       });
     }
     vetNote(mare, `Embryo flush complete for ${mare.name}: ${n} embryo(s) produced.`);
@@ -7712,6 +7715,7 @@ function renderVet() {
     if (success) {
       app.embryos.splice(embryoIndex, 1);
       mare.pregnantEmbryo = embryo;
+      mare.movementParents125=embryo.movementParents125||{dam:movement125RecordParent(movement125Parent(embryo.donorId,embryo.donor)),sire:movement125RecordParent(movement125Parent(embryo.sireId,embryo.sire))};
       mare.pregnancyDays = 0;
       mare.gestationLengthDays = rnd(320, 360);
       vetNote(mare, `Embryo transfer successful for ${mare.name}. Pregnancy started at day 0.`);
