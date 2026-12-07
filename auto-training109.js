@@ -23,7 +23,7 @@ t2scheduleRun=function(h,hour){
  if(reason){note('Automatic training paused. '+reason);autoTrainingStatus(h,hour,'Postponed',reason,{progress:{},stamina:{used:0}});return;}
  let discipline=t2scheduleDiscipline(plan),exercise=t2scheduledExercise(plan),lesson=t2state().plans.find(p=>'plan:'+p.id===plan.exerciseId)?.lesson||[exercise?.id];
  lesson=lesson.filter(id=>t2exercise(id)&&t2disciplineExercise(t2exercise(id),discipline));
- const ground=h.age<3||h.requiresBreakingIn||h.retiredForever||h.retiredToBreeding||['Light Exercise','Recovery Walk'].includes(plan.activity);
+ const ground=h.age<3||h.requiresBreakingIn||h.retiredForever||h.retiredToBreeding&&!isPregnantMare(h)||['Light Exercise','Recovery Walk'].includes(plan.activity);
  if(ground||!lesson.length){discipline='groundwork';lesson=['leading'];note('Automatic trainer selected suitable groundwork.');}
  exercise=t2exercise(lesson[0]);const facility=t2facilities().find(f=>f.id===plan.facilityId)||t2facilities()[0],beforeContext=auto109Context,beforeHour=careSimulationHour;
  auto109Context={horseId:h.id};careSimulationHour=hour;

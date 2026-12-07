@@ -2003,9 +2003,7 @@ function markTrainingSession(horse, count = 1, context = 'groundwork') {
   const sessionCount = Math.max(1, Math.round(Number(count) || 1));
   horse.trainingSessionsThisMonth = (horse.trainingSessionsThisMonth || 0) + sessionCount;
   horse.trainingSessionsSinceReset = (horse.trainingSessionsSinceReset || 0) + sessionCount;
-  if (horse.trainingSessionsSinceReset > preferredTrainingSessionLimit(horse)) {
-    horse.mood = 'No energy';
-  }
+
 }
 
 function defaultTrainingRpgConfig() {
@@ -5418,7 +5416,7 @@ function renderDashboard() {
     return;
   }
   const reminders = activeRemindersForCurrentMonth();
-  const sick = app.horses.filter(h=>!h.deceased&&((h.illnesses||[]).some(i=>i.active)||(h.medicalConditions||[]).some(c=>!c.resolved))).length;
+  const sick = app.horses.filter(h=>!h.deceased&&((h.illnesses||[]).some(i=>i.active)||(h.medicalConditions||[]).some(c=>!c.resolved)||h.congenital126?.length)).length;
   const newsTabs = [
     { key: 'all', label: 'All' },
     { key: 'results', label: 'Results' },
@@ -7653,6 +7651,7 @@ function renderVet() {
     const success = rnd(1, 100) > 25;
     if (success) {
       mare.pregnantBy = stallion.name;
+      delete mare.pregnancyWork126;
       mare.movementParents125={dam:movement125RecordParent(mare),sire:movement125RecordParent(stallion)};
       mare.pregnancyDays = 0;
       mare.gestationLengthDays = rnd(320, 360);
@@ -7672,6 +7671,7 @@ function renderVet() {
     const success = rnd(1, 100) > 30;
     if (success) {
       mare.pregnantBy = straw.stallionName;
+      delete mare.pregnancyWork126;
       mare.movementParents125={dam:movement125RecordParent(mare),sire:straw.movementParent125||movement125RecordParent(movement125Parent(straw.stallionId,straw.stallionName))};
       mare.pregnancyDays = 0;
       mare.gestationLengthDays = rnd(320, 360);
@@ -7715,6 +7715,7 @@ function renderVet() {
     if (success) {
       app.embryos.splice(embryoIndex, 1);
       mare.pregnantEmbryo = embryo;
+      delete mare.pregnancyWork126;
       mare.movementParents125=embryo.movementParents125||{dam:movement125RecordParent(movement125Parent(embryo.donorId,embryo.donor)),sire:movement125RecordParent(movement125Parent(embryo.sireId,embryo.sire))};
       mare.pregnancyDays = 0;
       mare.gestationLengthDays = rnd(320, 360);
