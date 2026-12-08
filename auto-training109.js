@@ -23,7 +23,7 @@ t2scheduleRun=function(h,hour){
  if(reason){note('Automatic training paused. '+reason);autoTrainingStatus(h,hour,'Postponed',reason,{progress:{},stamina:{used:0}});return;}
  let discipline=t2scheduleDiscipline(plan),exercise=t2scheduledExercise(plan),lesson=t2state().plans.find(p=>'plan:'+p.id===plan.exerciseId)?.lesson||[exercise?.id];
  lesson=lesson.filter(id=>t2exercise(id)&&t2disciplineExercise(t2exercise(id),discipline));
- const ground=h.age<3||h.requiresBreakingIn||h.retiredForever||h.retiredToBreeding&&!isPregnantMare(h)||['Light Exercise','Recovery Walk'].includes(plan.activity);
+ const ground=typeof disability127Limit==='function'&&disability127Limit(h)||h.age<3||h.requiresBreakingIn||h.retiredForever||h.retiredToBreeding&&!isPregnantMare(h)||['Light Exercise','Recovery Walk'].includes(plan.activity);
  if(ground||!lesson.length){discipline='groundwork';lesson=['leading'];note('Automatic trainer selected suitable groundwork.');}
  exercise=t2exercise(lesson[0]);const facility=t2facilities().find(f=>f.id===plan.facilityId)||t2facilities()[0],beforeContext=auto109Context,beforeHour=careSimulationHour;
  auto109Context={horseId:h.id};careSimulationHour=hour;
@@ -33,7 +33,7 @@ t2scheduleRun=function(h,hour){
   t2automaticWarmup(h,s,Math.max(...lesson.map(id=>t2exercise(id).intensity)));if(!s.finished)s.phase='main';
   for(let n=0;n<8&&!s.finished;n++){if(auto109TreatmentReason(h))break;s.exerciseId=lesson[n%lesson.length];const result=t2attempt(h,s);if(result?.blocked){s.log.push({kind:'Automatic training',text:result.message,elapsed:s.elapsed});break;}}
   const report=t2finish(h,s),status=s.attempts?'Completed':'Stopped';t2state().lastAutoReport=report;autoTrainingStatus(h,hour,status,s.attempts?'Scheduled '+plan.activity+': '+s.attempts+' actual attempts.':report.safetyStop||'The lesson ended during preparation.',{reportId:report.id,progress:{...report.progress},stamina:report.stamina,goal:report.mainGoal?.goal});note('Scheduled '+plan.activity+': '+s.attempts+' actual attempts.');
- }finally{if(h.mood===workingMood)h.mood=previousMood;auto109Context=beforeContext;careSimulationHour=beforeHour;}
+ }finally{if(h.mood===workingMood&&!(previousMood==='Overly-Active'&&t.history.at(-1)?.time===hour&&t.history.at(-1)?.exercises?.length))h.mood=previousMood;if(typeof activity127RefreshMood==='function')activity127RefreshMood(h,t.history.at(-1),hour);auto109Context=beforeContext;careSimulationHour=beforeHour;}
 };
 function calendar109JumpOff(event){return HorseHealth.roll(HorseHealth.hash(event.classId||event.id),'calendar-jump-off109')<.55;}
 const CALENDAR109_CAREER=careerEvent;
