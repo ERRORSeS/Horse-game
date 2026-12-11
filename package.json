@@ -80,6 +80,7 @@
     "test:conformation-bulk124-browser": "node tests/conformation-bulk124-browser.cjs",
     "test:movement125-browser": "node tests/movement125-browser.cjs",
     "test:work126-browser": "node tests/work126-browser.cjs",
-    "test:disability127-browser": "node tests/disability127-browser.cjs"
+    "test:disability127-browser": "node tests/disability127-browser.cjs",
+    "test:dressage128-browser": "node tests/dressage128-browser.cjs"
   }
 }
