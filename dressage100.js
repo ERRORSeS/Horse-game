@@ -44,7 +44,10 @@ function dressage100Context(show,entry,h){
 // Seeded per combination and movement: no rerolls on redraw, reload or sheet reconstruction.
 function dressage100Evaluate(show,entry,h,m,record,index,context=null){
  const c=context||dressage100Context(show,entry,h),training=c.training(m),natural=c.natural(m),technical=c.technical,harmony=c.harmony(m.kind),condition=c.condition,weights=m.kind==='expressive'?[.35,.25,.20,.10,.10]:m.kind==='precision'?[.10,.40,.25,.15,.10]:m.kind==='technical'?[.20,.40,.20,.10,.10]:[.20,.35,.25,.10,.10],quality=clamp(Number(record.quality??1),0,1),parts=[natural,training.value,technical,harmony,condition.value*quality],q=parts.reduce((n,v,i)=>n+v*weights[i],0),variation=(c.form-.5)*.30+(HorseHealth.roll(c.seed,'dressage97:movement:'+index)+HorseHealth.roll(c.seed,'dressage102:execution:'+index)-1)*.60,spark=HorseHealth.roll(c.seed,'dressage97:brilliance:'+index),brilliance=q>=94&&spark>.99?(spark-.99)/.01*1.3:0;
- let mark=1.5+.073*q+variation+brilliance;
+ // Support good innate movement once schooling is established. Taper near elite
+ // quality so this improves attainable eights without flooding tests with nineties.
+ const movementSupport=.9*clamp((natural-70)/10,0,1)*clamp((training.value-50)/25,0,1)*clamp((95-q)/15,0,1);
+ let mark=1.5+.073*q+movementSupport+variation+brilliance;
  const deduction=Number(record.markDeduction??(record.error?quality<=.3?.75:.3:0));mark=record.completed===false||quality===0?0:clamp(mark-deduction,0,10);
  if(c.compact)return {coefficient:Number(m.coefficient)||1,rawMark:mark,quality,harmony};
  const comment=record.completed===false||quality===0?'Movement not performed.':record.error?'Observed '+record.error+' error; '+deduction.toFixed(2)+' mark deduction.':training.actual<training.required?'Required technical training is not yet established.':condition.tension>70?'Tension limited relaxation and expression.':m.kind==='expressive'&&natural>=80?'Expressive '+String(m.gait).toLowerCase()+' with correct execution.':m.kind==='technical'&&training.value>=80?'Well-trained collection and balance.':m.kind==='precision'&&technical>=80?'Accurate figures and rider timing.':'Correct movement; '+(natural<68?'ordinary natural expression.':'regular execution.');
